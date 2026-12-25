@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/MonduMoney/shapejson/main/schemas/shapejson-v1.schema.json",
+  "title": "ShapeJSON v1 scene",
+  "description": "A unitless scene made from axis-aligned boxes and Y-axis cylinders. Values must fit binary64 floating point.",
+  "type": "object",
+  "required": ["shapes"],
+  "additionalProperties": false,
+  "properties": {
+    "shapes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/box" },
+          { "$ref": "#/$defs/cylinder" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "position": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -1.7976931348623157e308,
+          "maximum": 1.7976931348623157e308
+        },
+        "y": {
+          "type": "number",
+          "minimum": -1.7976931348623157e308,
+          "maximum": 1.7976931348623157e308
+        },
+        "z": {
+          "type": "number",
+          "minimum": -1.7976931348623157e308,
+          "maximum": 1.7976931348623157e308
+        }
+      }
+    },
+    "positiveDimension": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "minimum": 5e-324,
+      "maximum": 1.7976931348623157e308
+    },
+    "box": {
+      "type": "object",
+      "required": ["type", "position", "width", "height", "depth"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "box" },
+        "position": { "$ref": "#/$defs/position" },
+        "width": { "$ref": "#/$defs/positiveDimension" },
+        "height": { "$ref": "#/$defs/positiveDimension" },
+        "depth": { "$ref": "#/$defs/positiveDimension" }
+      }
+    },
+    "cylinder": {
+      "type": "object",
+      "required": ["type", "position", "radius", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "cylinder" },
+        "position": { "$ref": "#/$defs/position" },
+        "radius": { "$ref": "#/$defs/positiveDimension" },
+        "height": { "$ref": "#/$defs/positiveDimension" }
+      }
+    }
+  }
+}
