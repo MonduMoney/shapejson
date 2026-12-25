@@ -1,62 +1,180 @@
 # ShapeJSON
 
-ShapeJSON is a small, dependency-free Python command-line tool that turns simple JSON shape descriptions into Wavefront `.obj` geometry. Version 1 supports boxes and cylinders.
+**Turn a small JSON description into a 3D model with one command.** ShapeJSON is a lightweight, standard-library-only Python tool that converts boxes and cylinders into Wavefront OBJ files.
 
-## Requirements
+![A simple table built from five ShapeJSON boxes](examples/table-preview.svg)
 
-Python 3.10 or newer. ShapeJSON uses only Python's standard library; there is nothing to install.
+ShapeJSON is designed to keep the path from a description to a usable mesh short. It works well for people and AI coding agents: create predictable JSON, run the converter, then open the OBJ in a 3D application.
 
-## Run
+## Features
 
-From this project directory:
+- Boxes and cylinders, with positions and dimensions
+- Multiple shapes in a single scene
+- Valid OBJ vertices and polygon faces with 1-based indices
+- Clear validation messages for malformed or unsupported input
+- Python standard library only; no AI API, 3D library, or install step
+
+## Requirements and installation
+
+Python 3.10 or newer is required. ShapeJSON has no third-party dependencies. Clone or download this repository; there is no package installation step.
+
+```console
+git clone https://github.com/MonduMoney/shapejson.git
+cd shapejson
+python --version
+```
+
+On some systems, use `python3` instead of `python`.
+
+## Quick start
+
+Convert the included table example:
 
 ```console
 python shapejson.py examples/table.json -o table.obj
 ```
 
-The command writes `table.obj` in the current directory. Use `python shapejson.py --help` to see command-line options. Errors are printed to stderr with a nonzero exit status.
+Expected terminal output:
 
-## JSON schema
-
-The document is a JSON object with one required property, `shapes`, which must be a non-empty array. Every shape has a `type` and `position`. Position is an object with numeric `x`, `y`, and `z` coordinates. Coordinates are the center of the shape.
-
-A box has these properties:
-
-```json
-{"type":"box", "position":{"x":0,"y":0,"z":0}, "width":2, "height":1, "depth":3}
+```text
+Wrote table.obj
 ```
 
-Width extends along X, height along Y, and depth along Z. All dimensions must be positive finite numbers.
+Open `table.obj` in any application that supports Wavefront OBJ, such as Blender. The converter writes to the path given after `-o`; it replaces that file if it already exists.
 
-A cylinder has these properties:
+## JSON format
+
+The top level must contain exactly one property, `shapes`, with a non-empty array. Each array entry describes one shape. JSON field names and shape types are lowercase and case-sensitive. Unknown fields are reported as errors to help catch typos.
+
+### Position and dimensions
+
+- `position` is required for every shape and contains numeric `x`, `y`, and `z` coordinates.
+- Position identifies the **center** of the shape.
+- Box `width` runs along X, `height` along Y, and `depth` along Z.
+- Cylinder `height` runs along Y; its circular cross-section lies in the XZ plane.
+- Dimensions must be finite numbers greater than zero. Positions may be positive, negative, or zero.
+- The cylinder mesh uses 24 sides.
+
+### Box
+
+Required fields: `type`, `position`, `width`, `height`, and `depth`.
 
 ```json
-{"type":"cylinder", "position":{"x":0,"y":0,"z":0}, "radius":1, "height":2}
+{
+  "type": "box",
+  "position": { "x": 0, "y": 0, "z": 0 },
+  "width": 2,
+  "height": 1,
+  "depth": 3
+}
 ```
 
-Its circular cross-section lies in the XZ plane and its height extends along Y. The generated cylinder uses 24 sides. Radius and height must be positive finite numbers. Unknown fields and unsupported shape types produce an error.
+### Cylinder
 
-## Example output
+Required fields: `type`, `position`, `radius`, and `height`.
 
-The included `examples/table.json` describes a tabletop and four legs. Running the command above produces an OBJ file beginning like this (the remaining vertices and faces follow the same format):
+```json
+{
+  "type": "cylinder",
+  "position": { "x": 0, "y": 0, "z": 0 },
+  "radius": 1,
+  "height": 2
+}
+```
+
+## Complete example
+
+This is the full content of [`examples/table.json`](examples/table.json). It makes a tabletop and four legs from five boxes.
+
+```json
+{
+  "shapes": [
+    {
+      "type": "box",
+      "position": { "x": 0, "y": 1.5, "z": 0 },
+      "width": 2.0,
+      "height": 0.2,
+      "depth": 1.0
+    },
+    {
+      "type": "box",
+      "position": { "x": -0.75, "y": 0.7, "z": -0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    },
+    {
+      "type": "box",
+      "position": { "x": 0.75, "y": 0.7, "z": -0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    },
+    {
+      "type": "box",
+      "position": { "x": -0.75, "y": 0.7, "z": 0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    },
+    {
+      "type": "box",
+      "position": { "x": 0.75, "y": 0.7, "z": 0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    }
+  ]
+}
+```
+
+## OBJ output
+
+Each shape is named with an `o` record. Boxes export 8 vertices and 6 quad faces. Cylinders export 48 vertices, 2 cap polygons, and 24 side quads. Face indices use the Wavefront OBJ standard: the first vertex is index `1`.
+
+The table output starts like this:
 
 ```obj
 # Generated by ShapeJSON
 o shape_1_box
-v -1.000000 1.400000 -0.500000
-v 1.000000 1.400000 -0.500000
-v 1.000000 1.600000 -0.500000
-v -1.000000 1.600000 -0.500000
-v -1.000000 1.400000 0.500000
-v 1.000000 1.400000 0.500000
-v 1.000000 1.600000 0.500000
-v -1.000000 1.600000 0.500000
+v -1.0 1.4 -0.5
+v 1.0 1.4 -0.5
+v 1.0 1.6 -0.5
+v -1.0 1.6 -0.5
+v -1.0 1.4 0.5
+v 1.0 1.4 0.5
+v 1.0 1.6 0.5
+v -1.0 1.6 0.5
 f 1 4 3 2
 f 5 6 7 8
 ```
 
-Faces use Wavefront's 1-based vertex indices. Each box has six quad faces. Cylinders have two cap polygons and 24 side quads.
+The example is longer because it contains the remaining faces and four additional boxes.
+
+## Using ShapeJSON with AI coding agents
+
+An agent can write a JSON file using the schema above and invoke the same local command as a person:
+
+```console
+python shapejson.py my-scene.json -o my-scene.obj
+```
+
+The schema uses a fixed list of field names, explicit units-by-axis, and one object per primitive. The converter reports missing, extra, invalid, or unsupported fields with an error and a nonzero exit status. No AI service or network access is involved when converting a file.
+
+## Limitations and possible next steps
+
+Version 1 supports only axis-aligned boxes and vertical cylinders. It does not support rotation, materials, textures, animation, curved surfaces beyond the cylinder's fixed 24 sides, or arbitrary meshes. These limits keep the input format and output easy to inspect. Future versions could consider optional rotation or configurable cylinder resolution while preserving the simple default workflow.
+
+## Contributing
+
+Bug reports and small improvements are welcome. Before opening a pull request, run the standard-library test suite:
+
+```console
+python -m unittest discover -s tests -v
+```
+
+Keep changes focused, preserve the standard-library-only requirement, and include a test for behavior changes. For larger changes, open an issue first to discuss the JSON format and compatibility.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+ShapeJSON is released under the MIT License. See [`LICENSE`](LICENSE).

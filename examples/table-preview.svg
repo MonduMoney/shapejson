@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="title description">
+  <title id="title">ShapeJSON table preview</title>
+  <desc id="description">A simple table assembled from five rectangular boxes, shown as a clean isometric line drawing.</desc>
+  <rect width="720" height="420" rx="18" fill="#101827"/>
+  <path d="M110 340H610" stroke="#26354a" stroke-width="2"/>
+  <g stroke="#91a8c5" stroke-width="3" stroke-linejoin="round">
+    <!-- legs -->
+    <path d="M248 204 248 321 270 312 270 196Z" fill="#376b92"/>
+    <path d="M429 204 429 321 451 312 451 196Z" fill="#2b587b"/>
+    <path d="M328 238 328 355 350 346 350 230Z" fill="#4783a8"/>
+    <path d="M509 238 509 355 531 346 531 230Z" fill="#315f82"/>
+    <!-- tabletop top and visible edges -->
+    <path d="M151 144 363 65 570 143 357 224Z" fill="#d8a85a"/>
+    <path d="M151 144 151 173 357 253 357 224Z" fill="#a97539"/>
+    <path d="M357 224 570 143 570 172 357 253Z" fill="#bd8745"/>
+    <!-- subtle top grain -->
+    <path d="M228 128 429 203M288 105 491 181" fill="none" stroke="#bd8745" stroke-width="2" opacity=".75"/>
+  </g>
+  <text x="36" y="392" fill="#9fb2c8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">Table preview · 5 boxes · generated from examples/table.json</text>
+</svg>
