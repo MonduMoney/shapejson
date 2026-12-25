@@ -1,0 +1,39 @@
+{
+  "shapes": [
+    {
+      "type": "box",
+      "position": { "x": 0, "y": 1.5, "z": 0 },
+      "width": 2.0,
+      "height": 0.2,
+      "depth": 1.0
+    },
+    {
+      "type": "box",
+      "position": { "x": -0.75, "y": 0.7, "z": -0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    },
+    {
+      "type": "box",
+      "position": { "x": 0.75, "y": 0.7, "z": -0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    },
+    {
+      "type": "box",
+      "position": { "x": -0.75, "y": 0.7, "z": 0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    },
+    {
+      "type": "box",
+      "position": { "x": 0.75, "y": 0.7, "z": 0.35 },
+      "width": 0.12,
+      "height": 1.4,
+      "depth": 0.12
+    }
+  ]
+}
